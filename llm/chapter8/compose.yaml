@@ -1,0 +1,50 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  practice:
+    build: .
+    command: ["python", "-u", "llm_demo.py", "--no-limit", "--in-container"]
+
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:${POSTGRES_PASSWORD}@db:5432/${API_DATABASE:-postgres}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in .env}
+      SIGNUP_OPEN: ${SIGNUP_OPEN:-true}
+      DAILY_MODEL_REQUESTS: ${DAILY_MODEL_REQUESTS:-50}
+      LLM_MODE: ${LLM_MODE:-practice}
+      LLM_PRACTICE_URL: http://practice:8001/v1
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_EMBED_MODEL: ${LLM_EMBED_MODEL:-}
+      LLM_EMBED_SIZE: ${LLM_EMBED_SIZE:-}
+      LLM_EMBED_BASE_URL: ${LLM_EMBED_BASE_URL:-}
+      LLM_EMBED_API_KEY: ${LLM_EMBED_API_KEY:-}
+      LLM_EMBED_MIN_SCORE: ${LLM_EMBED_MIN_SCORE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  db-data:

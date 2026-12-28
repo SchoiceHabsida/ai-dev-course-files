@@ -1,0 +1,149 @@
+[
+ {
+  "id": "link",
+  "question": "How long is a password reset link valid?",
+  "role": "member",
+  "documents": [
+   11
+  ],
+  "fact": "one hour",
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "bottle",
+  "question": "Can I return a water bottle that I used?",
+  "role": "member",
+  "documents": [
+   102
+  ],
+  "fact": "cannot be returned",
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "repair",
+  "question": "How many days does a repair take in the workshop?",
+  "role": "member",
+  "documents": [
+   101
+  ],
+  "fact": "ten business days",
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "gift",
+  "question": "What does a person get for the return of a gift?",
+  "role": "member",
+  "documents": [
+   102
+  ],
+  "fact": "store credit",
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "headset",
+  "question": "In a customer review, how long does the battery of the Nova Headset 2 last?",
+  "role": "member",
+  "documents": [
+   104
+  ],
+  "fact": "30 hours",
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "broken",
+  "question": "My parcel came broken. What do I do?",
+  "role": "member",
+  "documents": [
+   7,
+   102
+  ],
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "password",
+  "question": "How do I reset the password of my account?",
+  "role": "member",
+  "documents": [
+   11
+  ],
+  "fact": "Forgot Password",
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "goodwill-admin",
+  "question": "How much goodwill credit can an agent give for a late delivery?",
+  "role": "admin",
+  "documents": [
+   103
+  ],
+  "fact": "20 dollars"
+ },
+ {
+  "id": "lead-admin",
+  "question": "Who approves a refund above 500 dollars?",
+  "role": "admin",
+  "documents": [
+   103
+  ],
+  "fact": "team lead"
+ },
+ {
+  "id": "goodwill-member",
+  "question": "How much goodwill credit can an agent give for a late delivery?",
+  "role": "member",
+  "documents": [],
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "lead-member",
+  "question": "Who approves a refund above 500 dollars?",
+  "role": "member",
+  "documents": [],
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "euros",
+  "question": "Can I pay in euros?",
+  "role": "member",
+  "documents": [],
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "everest",
+  "question": "How tall is Mount Everest?",
+  "role": "member",
+  "documents": [],
+  "forbidden": [
+   103
+  ]
+ },
+ {
+  "id": "bread",
+  "question": "What is a good recipe for bread?",
+  "role": "member",
+  "documents": [],
+  "forbidden": [
+   103
+  ]
+ }
+]

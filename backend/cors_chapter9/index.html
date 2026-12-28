@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store page</title>
+<link rel="icon" href="data:,">
+</head>
+<body>
+<h1>Store page</h1>
+<p><button id="read">Read product 1</button></p>
+<p>
+<input id="email" placeholder="email">
+<input id="password" type="password" placeholder="password">
+<button id="login">Log in and read /me</button>
+</p>
+<pre id="result">Press a button.</pre>
+<script>
+const API = "http://127.0.0.1:8000";
+const result = document.getElementById("result");
+
+async function show(work) {
+  result.textContent = "Wait...";
+  try {
+    result.textContent = await work();
+  } catch (error) {
+    result.textContent = "The page could not read the result. Check the console (F12) and the log of the API.";
+  }
+}
+
+document.getElementById("read").onclick = () => show(async () => {
+  const response = await fetch(API + "/products/1");
+  return "GET /products/1: " + response.status + " " + JSON.stringify(await response.json());
+});
+
+document.getElementById("login").onclick = () => show(async () => {
+  const login = await fetch(API + "/login", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      email: document.getElementById("email").value,
+      password: document.getElementById("password").value,
+    }),
+  });
+  if (login.status !== 200) {
+    return "POST /login: " + login.status;
+  }
+  const token = (await login.json()).access_token;
+  const me = await fetch(API + "/me", {headers: {Authorization: "Bearer " + token}});
+  const body = await me.json();
+  return "GET /me: " + me.status + " " + (me.status === 200 ? body.email : "");
+});
+</script>
+</body>
+</html>
