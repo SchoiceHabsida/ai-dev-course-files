@@ -138,7 +138,7 @@ def read_vectors(response, spec, count):
     vectors = []
     for position, item in enumerate(response.data if type(response.data) is list else []):
         if item is None:
-            return None, "the response has an empty entry"
+            raise ModelError("the response has an empty entry")
         if item.index not in (None, position):
             return None, "the vectors are not in the order of the texts"
         vectors.append(item.embedding)
