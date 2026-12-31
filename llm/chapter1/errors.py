@@ -28,6 +28,8 @@ def ask(question):
     text = response.choices[0].message.content
     if not text:
         return "ERROR: no text came back"
+    if response.choices[0].finish_reason == "length":
+        return "ERROR: the answer was cut"
     return text
 
 

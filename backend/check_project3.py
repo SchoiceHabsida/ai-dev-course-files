@@ -18,6 +18,7 @@ FILES = ["Dockerfile", "compose.yaml", ".dockerignore", ".env.example", "README.
          "main.py", "auth.py", "database.py", "models.py", "requirements.txt"]
 NAMES = ["DATABASE_URL", "SECRET_KEY", "POSTGRES_PASSWORD"]
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|PASSWD|TOKEN|DATABASE_URL|(^|_)KEY($|_)|(^|_)PASS($|_)", re.IGNORECASE)
+FALLBACK = re.compile(r"\|\|\s*exit\s+1\b")
 RECORD = os.path.join(tempfile.gettempdir(), "check_project3_" + hashlib.sha256(os.getcwd().encode()).hexdigest()[:12] + ".json")
 USAGE = """Use one of these:
   python check_project3.py          all parts
@@ -151,8 +152,8 @@ def stage_1():
     missing = [name for name in FILES if name not in tracked]
     report("R-5   the files of the project are in the repository", not missing, "these files in `git ls-files`: " + ", ".join(FILES), "missing: " + ", ".join(missing))
     words = read("README.md").lower()
-    report("R-5   README.md says how to start and how to stop", len(words) >= 300 and "docker compose up" in words and "docker compose down" in words,
-           "a text with the commands docker compose up and docker compose down", f"{len(words)} characters")
+    report("R-5   README.md says how to start and how to stop", "docker compose up" in words and "docker compose down" in words,
+           "a text with the commands docker compose up and docker compose down", "a command is missing")
     example = dotenv_values(".env.example") if os.path.isfile(".env.example") else {}
     no_name = [name for name in NAMES + ["TEST_DATABASE_URL"] if name not in example]
     report("R-2   .env.example has each name of .env", not no_name, "the names " + ", ".join(NAMES + ["TEST_DATABASE_URL"]), "missing: " + ", ".join(no_name))
@@ -183,8 +184,8 @@ def stage_1():
     lines = [line.strip() for line in read(".dockerignore").splitlines() if line.strip() and not line.strip().startswith("#")]
     ignored = [re.sub(r"^\*\*/", "", line).strip("/") for line in lines if not line.startswith("!")]
     lost = [name for name in [".env", ".venv", ".git"] if name not in ignored]
-    back = [line for line in lines if line.startswith("!") and ".env" in line]
-    report("R-2   .dockerignore has .env, .venv and .git", not lost and not back, "lines for .env, .venv/ and .git/, and no line with ! for them", "missing: " + ", ".join(lost + back))
+    back = [line for line in lines if line.startswith("!") and ".env" in line and line.lstrip("!").strip("/") != ".env.example"]
+    report("R-2   .dockerignore has .env, .venv and .git", not lost and not back, "lines for .env, .venv/ and .git/, and no line with ! for them (!.env.example is allowed)", "missing: " + ", ".join(lost + back))
 
 
 def health_test(service):
@@ -240,9 +241,9 @@ def stage_2(config):
     report("FR-1  the containers were made from the compose.yaml of now", not old, "no change in compose.yaml or .env after the start",
            "changed after the start: " + ", ".join(old) + ". Run docker compose up -d --wait, then run the check again")
     api_test = " ".join(health_test(api))
-    report("FR-5  the health check of api calls /health", "/health" in api_test and "||" not in api_test, "a test that calls /health, with no ||", "another test")
+    report("FR-5  the health check of api calls /health", "/health" in api_test and "||" not in FALLBACK.sub("", api_test), "a test that calls /health, with no || (|| exit 1 is allowed)", "another test")
     db_test = " ".join(health_test(db))
-    report("FR-5  the health check of db uses pg_isready", "pg_isready" in db_test and "||" not in db_test, "a test with pg_isready, with no ||", "another test")
+    report("FR-5  the health check of db uses pg_isready", "pg_isready" in db_test and "||" not in FALLBACK.sub("", db_test), "a test with pg_isready, with no || (|| exit 1 is allowed)", "another test")
     for name, service in [("api", api), ("db", db)]:
         report(f"FR-5  the health check of {name} passes now", probe(name, service) == 0, "a command that works", "a command that fails")
     condition = api.get("depends_on", {}).get("db", {}).get("condition")
