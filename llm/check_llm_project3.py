@@ -62,6 +62,7 @@ def question_sets():
     check("the member row of a pair forbids the documents of its admin row", bool(pairs) and all(set(row["documents"]) <= set(other["forbidden"]) for row, other in pairs))
     shared = {" ".join(row["question"].lower().split()) for row in rows} & {" ".join(row["question"].lower().split()) for row in final}
     check("the final set has no question of the first set", not shared, f"{sorted(shared)[:2]}" if shared else "")
+    check("one row or more of the final set expects a document", any(row["documents"] for row in final))
 
 
 def secrets():
